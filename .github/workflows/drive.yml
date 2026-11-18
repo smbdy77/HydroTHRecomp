@@ -27,7 +27,7 @@ jobs:
         run: |
           set -e
           mkdir -p _dl
-          gdown --folder "$DRIVE_URL" -O _dl
+          gdown --folder $DRIVE_URL -O _dl
 
       - name: Flatten single-folder wrappers into dump/
         run: |
