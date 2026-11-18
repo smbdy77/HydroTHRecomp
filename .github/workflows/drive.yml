@@ -1,0 +1,53 @@
+name: Fetch game dump from Drive
+
+on:
+  workflow_dispatch:
+    inputs:
+      drive_url:
+        description: "Google Drive folder link"
+        required: true
+        type: string
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install gdown
+        run: pip install gdown
+
+      - name: Download Drive folder
+        env:
+          DRIVE_URL: ${{ inputs.drive_url }}
+        run: |
+          set -e
+          mkdir -p _dl
+          gdown --folder "$DRIVE_URL" -O _dl --remaining-ok
+
+      - name: Flatten single-folder wrappers into dump/
+        run: |
+          set -e
+          src="_dl"
+          # While the folder holds exactly one subfolder and nothing else, step into it.
+          while [ "$(find "$src" -mindepth 1 -maxdepth 1 -type d | wc -l)" -lt 2 ] \
+             && [ "$(find "$src" -mindepth 1 -maxdepth 1 -type f | wc -l)" -eq 0 ] \
+             && [ "$(find "$src" -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 1 ]; do
+            src="$(find "$src" -mindepth 1 -maxdepth 1 -type d)"
+            echo "Entering $src"
+          done
+          rm -rf dump
+          mkdir -p dump
+          cp -a "$src"/. dump/
+          rm -rf _dl
+          echo "Dump contents:"; ls -la dump
+
+      - name: Check it is a valid dump
+        run: |
+          test -f dump/default.xex || { echo "default.xex not found in dump/"; exit 1; }
+          head -c 4 dump/default.xex | grep -q XEX2 || { echo "default.xex is not a valid XEX2"; exit 1; }
+          echo "default.xex OK"
