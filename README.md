@@ -1,2 +1,1 @@
-# HydroTHRecomp
-Hydro Thunder Hurricane recompiled for android
+# HEY!, THIS IS NOT FINISHED, ITS ALMOST DONE AND IS GONNA BE ON MY PROFILE
